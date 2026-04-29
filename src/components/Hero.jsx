@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 
 const Starfield = (props) => {
   const ref = useRef();
-  
+
   // Generate random points in a sphere
   const sphere = useMemo(() => {
     const positions = new Float32Array(5000 * 3);
@@ -79,7 +79,7 @@ const Hero = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-lg md:text-xl text-gray-400 max-w-2xl mb-10"
         >
-          Building scalable web applications with modern technologies. 
+          Building scalable web applications with modern technologies.
           Turning complex problems into elegant, intuitive, and performant solutions.
         </motion.p>
 
@@ -96,10 +96,19 @@ const Hero = () => {
             View Projects
           </a>
           <a
-            href="#contact"
-            className="px-8 py-3.5 rounded-full bg-transparent border border-gray-700 hover:border-gray-500 text-white font-medium transition-all hover:bg-surface transform hover:-translate-y-1"
+            href="/Ritik_Jagnit CV.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="px-8 py-3.5 rounded-full bg-transparent border border-gray-700 hover:border-primary-500 text-white font-medium transition-all hover:bg-primary-500/10 transform hover:-translate-y-1 flex items-center justify-center gap-2"
           >
-            Contact Me
+            <span>Download CV</span>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          </a>
+          <a
+            href="#contact"
+            className="px-8 py-3.5 rounded-full bg-transparent border border-gray-700 hover:border-gray-500 text-white font-medium transition-all hover:bg-surface transform hover:-translate-y-1 hidden sm:block"
+          >
+            Contact
           </a>
         </motion.div>
       </div>

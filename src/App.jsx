@@ -7,6 +7,8 @@ import Projects from './components/Projects'
 import Experience from './components/Experience'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import CustomCursor from './components/CustomCursor'
+import ScrollProgress from './components/ScrollProgress'
 
 function App() {
   const [loading, setLoading] = useState(true)
@@ -32,6 +34,8 @@ function App() {
 
   return (
     <div className="bg-dark text-gray-100 min-h-screen font-sans selection:bg-primary-500/30 selection:text-white">
+      <CustomCursor />
+      <ScrollProgress />
       <Navbar />
       <main>
         <Hero />

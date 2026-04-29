@@ -21,8 +21,12 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="py-24 relative bg-dark">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <section id="about" className="py-24 relative bg-dark overflow-hidden">
+      {/* Ambient Background Blobs */}
+      <div className="absolute top-1/4 left-0 w-96 h-96 bg-primary-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-accent-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -48,10 +52,18 @@ const About = () => {
               My journey didn't start with a traditional computer science degree. It began with an intense curiosity during my diploma studies, where I discovered the power of writing code that people can interact with. 
             </p>
             <p>
-              What started as tinkering with simple HTML and CSS evolved into a deep dive into complex architectures. I transitioned from a passionate student to a professional <span className="text-white font-medium">Software Developer</span> by relentlessly building, failing, and learning.
+              What started as tinkering with simple 
+              <span className="px-2 py-0.5 rounded bg-gray-800 text-gray-200 text-sm font-medium mx-1 border border-gray-700">HTML</span> 
+              and 
+              <span className="px-2 py-0.5 rounded bg-gray-800 text-gray-200 text-sm font-medium mx-1 border border-gray-700">CSS</span> 
+              evolved into a deep dive into complex architectures. I transitioned from a passionate student to a professional <span className="text-white font-medium">Software Developer</span> by relentlessly building, failing, and learning.
             </p>
             <p>
-              Today, I specialize in the React ecosystem on the frontend and robust Java/Spring Boot architectures on the backend. I don't just write code; I engineer digital experiences that bridge the gap between complex technical requirements and intuitive user interfaces.
+              Today, I specialize in the 
+              <span className="px-2 py-0.5 rounded bg-primary-500/20 text-primary-400 text-sm font-medium mx-1 border border-primary-500/30">React</span> 
+              ecosystem on the frontend and robust 
+              <span className="px-2 py-0.5 rounded bg-accent-500/20 text-accent-400 text-sm font-medium mx-1 border border-accent-500/30">Java / Spring Boot</span> 
+              architectures on the backend. I don't just write code; I engineer digital experiences that bridge the gap between complex technical requirements and intuitive user interfaces.
             </p>
           </motion.div>
 
@@ -66,19 +78,51 @@ const About = () => {
               <motion.div
                 key={idx}
                 whileHover={{ scale: 1.02, x: 5 }}
-                className="flex items-start gap-4 p-6 rounded-2xl bg-surface border border-gray-800 hover:border-gray-700 transition-colors shadow-lg"
+                className="relative flex items-start gap-4 p-6 rounded-2xl bg-dark-surface/50 backdrop-blur-sm border border-gray-800 hover:border-primary-500/50 transition-colors shadow-lg group overflow-hidden"
               >
-                <div className="p-3 rounded-lg bg-dark border border-gray-800">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="p-3 rounded-lg bg-dark border border-gray-800 group-hover:border-primary-500/50 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all z-10">
                   {feature.icon}
                 </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-white mb-2">{feature.title}</h3>
-                  <p className="text-gray-400">{feature.description}</p>
+                <div className="z-10">
+                  <h3 className="text-xl font-semibold text-white mb-2 group-hover:text-primary-400 transition-colors">{feature.title}</h3>
+                  <p className="text-gray-400 group-hover:text-gray-300 transition-colors">{feature.description}</p>
                 </div>
               </motion.div>
             ))}
           </motion.div>
         </div>
+
+        {/* Github Stats */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="mt-20 border-t border-gray-800 pt-16"
+        >
+          <div className="text-center mb-10">
+            <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">GitHub <span className="text-gradient">Activity</span></h3>
+            <p className="text-gray-400">My open source contributions and coding habits</p>
+          </div>
+          
+          <div className="flex flex-col lg:flex-row gap-6 justify-center items-center">
+            <div className="w-full lg:w-auto bg-dark-surface p-4 rounded-2xl border border-gray-800 shadow-lg hover:border-gray-700 hover:shadow-primary-500/10 transition-all">
+              <img 
+                src="https://github-readme-stats-eight-theta.vercel.app/api?username=ritikjagnit&show_icons=true&theme=radium&hide_border=true&bg_color=1e293b&title_color=8b5cf6&icon_color=0ea5e9&text_color=cbd5e1" 
+                alt="Ritik's GitHub stats" 
+                className="w-full h-auto"
+              />
+            </div>
+            <div className="w-full lg:w-auto bg-dark-surface p-4 rounded-2xl border border-gray-800 shadow-lg hover:border-gray-700 hover:shadow-accent-500/10 transition-all">
+              <img 
+                src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username=ritikjagnit&layout=compact&theme=radium&hide_border=true&bg_color=1e293b&title_color=8b5cf6&text_color=cbd5e1" 
+                alt="Ritik's Top Languages" 
+                className="w-full h-auto"
+              />
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

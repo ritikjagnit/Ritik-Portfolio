@@ -1,5 +1,47 @@
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Briefcase, Calendar } from 'lucide-react';
+
+const TiltExperienceCard = ({ children, isCurrent }) => {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 });
+  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 });
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["5deg", "-5deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-5deg", "5deg"]);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`relative w-full bg-dark/40 backdrop-blur-md p-8 rounded-2xl border ${isCurrent ? 'border-primary-500/50 shadow-[0_0_20px_rgba(139,92,246,0.15)]' : 'border-gray-800'} hover:border-accent-500/50 transition-all duration-300 group`}
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl pointer-events-none"></div>
+      <div style={{ transform: "translateZ(30px)", transformStyle: "preserve-3d" }}>
+        {children}
+      </div>
+    </motion.div>
+  );
+};
 
 const Experience = () => {
   const experiences = [
@@ -11,15 +53,8 @@ const Experience = () => {
       current: true
     },
     {
-      role: 'Junior Full Stack Developer',
-      company: 'Tech Solutions Inc.',
-      period: '2022 - 2023',
-      description: 'Assisted in the development of e-commerce platforms. Implemented responsive UI components and integrated RESTful APIs.',
-      current: false
-    },
-    {
       role: 'Diploma Student',
-      company: 'Institute of Technology',
+      College: 'Government polytechnic ,Sakoli',
       period: '2019 - 2022',
       description: 'Studied core computer science concepts. Developed strong foundational skills in programming, databases, and software engineering principles.',
       current: false
@@ -43,8 +78,9 @@ const Experience = () => {
         </motion.div>
 
         <div className="relative">
-          {/* Timeline Line */}
-          <div className="absolute left-0 md:left-1/2 top-0 bottom-0 w-px bg-gray-800 transform md:-translate-x-1/2"></div>
+          {/* Glowing Timeline Line */}
+          <div className="absolute left-[19px] md:left-1/2 top-4 bottom-0 w-1 bg-gradient-to-b from-primary-500/40 via-accent-500/20 to-transparent transform md:-translate-x-1/2 rounded-full blur-[1px]"></div>
+          <div className="absolute left-[20px] md:left-1/2 top-4 bottom-0 w-px bg-gradient-to-b from-primary-500 via-accent-500 to-transparent transform md:-translate-x-1/2"></div>
 
           <div className="space-y-12">
             {experiences.map((exp, index) => (
@@ -54,33 +90,32 @@ const Experience = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className={`relative flex flex-col md:flex-row gap-8 ${
-                  index % 2 === 0 ? 'md:flex-row-reverse' : ''
-                }`}
+                className={`relative flex flex-col md:flex-row gap-8 ${index % 2 === 0 ? 'md:flex-row-reverse' : ''
+                  }`}
               >
-                {/* Timeline Dot */}
-                <div className="absolute left-0 md:left-1/2 w-8 h-8 rounded-full bg-dark border-4 border-gray-800 transform -translate-x-1/2 flex items-center justify-center z-10">
-                  <div className={`w-2.5 h-2.5 rounded-full ${exp.current ? 'bg-primary-500 animate-pulse' : 'bg-gray-600'}`}></div>
+                {/* 3D Timeline Dot */}
+                <div className="absolute left-[20px] md:left-1/2 w-10 h-10 rounded-full bg-dark-surface border border-gray-700 transform -translate-x-1/2 flex items-center justify-center z-10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+                  <div className={`w-3 h-3 rounded-full ${exp.current ? 'bg-primary-500 shadow-[0_0_10px_rgba(139,92,246,0.8)] animate-pulse' : 'bg-gray-500'}`}></div>
                 </div>
 
                 {/* Content */}
-                <div className="md:w-1/2 pl-10 md:pl-0">
-                  <div className={`bg-dark p-6 rounded-2xl border ${exp.current ? 'border-primary-500/50 shadow-[0_0_15px_rgba(139,92,246,0.1)]' : 'border-gray-800'} hover:border-gray-600 transition-colors`}>
-                    <div className="flex items-center gap-2 text-sm text-primary-400 mb-2 font-medium">
+                <div className="md:w-1/2 pl-14 md:pl-0 perspective-1000">
+                  <TiltExperienceCard isCurrent={exp.current}>
+                    <div className="flex items-center gap-2 text-sm text-primary-400 mb-3 font-semibold tracking-wider uppercase">
                       <Calendar className="w-4 h-4" />
                       <span>{exp.period}</span>
                     </div>
-                    <h3 className="text-xl font-bold text-white mb-1">{exp.role}</h3>
-                    <div className="flex items-center gap-2 text-gray-400 mb-4">
-                      <Briefcase className="w-4 h-4" />
-                      <span className="font-medium">{exp.company}</span>
+                    <h3 className="text-2xl font-bold text-white mb-2 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-400 transition-all">{exp.role}</h3>
+                    <div className="flex items-center gap-2 text-gray-300 mb-5 font-medium">
+                      <Briefcase className="w-4 h-4 text-accent-500" />
+                      <span>{exp.company || exp.College}</span>
                     </div>
-                    <p className="text-gray-400 text-sm leading-relaxed">
+                    <p className="text-gray-400 text-base leading-relaxed group-hover:text-gray-300 transition-colors">
                       {exp.description}
                     </p>
-                  </div>
+                  </TiltExperienceCard>
                 </div>
-                
+
                 {/* Empty Space for alignment */}
                 <div className="hidden md:block md:w-1/2"></div>
               </motion.div>
