@@ -3,84 +3,117 @@ import { motion } from 'framer-motion';
 import { playHoverSound, playClickSound } from '../utils/sounds';
 
 const CustomCursor = () => {
-  const [mousePosition, setMousePosition] = useState({
-    x: 0,
-    y: 0
-  });
-  const [isHovering, setIsHovering] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
+  const [cursorState, setCursorState] = useState('default'); // 'default' | 'button' | 'card' | 'canvas'
+  const [isVisible, setIsVisible] = useState(false);
+  const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
+    // Detect touch-only devices
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      setIsTouch(true);
+      return;
+    }
+
     const updateMousePosition = (e) => {
-      setMousePosition({
-        x: e.clientX,
-        y: e.clientY
-      });
+      setMousePosition({ x: e.clientX, y: e.clientY });
+      if (!isVisible) setIsVisible(true);
     };
 
     const handleMouseOver = (e) => {
-      if (e.target.tagName.toLowerCase() === 'a' || 
-          e.target.tagName.toLowerCase() === 'button' ||
-          e.target.closest('a') || 
-          e.target.closest('button')) {
-        if (!isHovering) playHoverSound();
-        setIsHovering(true);
+      const target = e.target;
+      if (!target) return;
+
+      if (target.closest('button') || target.closest('a') || target.getAttribute('role') === 'button') {
+        if (cursorState !== 'button') {
+          playHoverSound();
+          setCursorState('button');
+        }
+      } else if (target.closest('.glass-card') || target.closest('.tilt-card')) {
+        setCursorState('card');
+      } else if (target.tagName.toLowerCase() === 'canvas') {
+        setCursorState('canvas');
       } else {
-        setIsHovering(false);
+        setCursorState('default');
       }
     };
 
     const handleMouseDown = () => {
-      if (isHovering) {
-        playClickSound();
-      }
+      playClickSound();
+    };
+
+    const handleMouseLeave = () => {
+      setIsVisible(false);
     };
 
     window.addEventListener('mousemove', updateMousePosition);
     window.addEventListener('mouseover', handleMouseOver);
     window.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       window.removeEventListener('mousemove', updateMousePosition);
       window.removeEventListener('mouseover', handleMouseOver);
       window.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, []);
+  }, [cursorState, isVisible]);
 
-  const variants = {
+  if (isTouch || !isVisible) return null;
+
+  const ringVariants = {
     default: {
       x: mousePosition.x - 16,
       y: mousePosition.y - 16,
       scale: 1,
+      borderColor: "rgba(139, 92, 246, 0.5)",
+      backgroundColor: "rgba(139, 92, 246, 0.05)",
     },
-    hover: {
-      x: mousePosition.x - 16,
-      y: mousePosition.y - 16,
+    button: {
+      x: mousePosition.x - 24,
+      y: mousePosition.y - 24,
       scale: 1.5,
-      backgroundColor: "rgba(139, 92, 246, 0.2)",
-      border: "1px solid rgba(139, 92, 246, 0.8)",
+      borderColor: "rgba(6, 182, 212, 0.9)",
+      backgroundColor: "rgba(6, 182, 212, 0.15)",
+    },
+    card: {
+      x: mousePosition.x - 30,
+      y: mousePosition.y - 30,
+      scale: 1.8,
+      borderColor: "rgba(236, 72, 153, 0.8)",
+      backgroundColor: "rgba(236, 72, 153, 0.1)",
+    },
+    canvas: {
+      x: mousePosition.x - 20,
+      y: mousePosition.y - 20,
+      scale: 1.3,
+      borderColor: "rgba(59, 130, 246, 0.8)",
+      backgroundColor: "rgba(59, 130, 246, 0.15)",
     }
   };
 
   return (
-    <>
-      {/* Outer Circle */}
+    <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
+      {/* Outer Ring */}
       <motion.div
-        className="fixed top-0 left-0 w-8 h-8 rounded-full border border-primary-500 pointer-events-none z-[9999] hidden md:block"
-        variants={variants}
-        animate={isHovering ? "hover" : "default"}
-        transition={{ type: "spring", stiffness: 500, damping: 28, mass: 0.5 }}
+        className="fixed top-0 left-0 w-8 h-8 rounded-full border pointer-events-none backdrop-blur-[1px]"
+        variants={ringVariants}
+        animate={cursorState}
+        transition={{ type: "spring", stiffness: 400, damping: 25, mass: 0.2 }}
       />
       {/* Inner Dot */}
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-accent-500 pointer-events-none z-[10000] hidden md:block"
+        className="fixed top-0 left-0 w-2.5 h-2.5 rounded-full bg-cyan-400 pointer-events-none shadow-[0_0_10px_#06b6d4]"
         animate={{
-          x: mousePosition.x - 4,
-          y: mousePosition.y - 4,
+          x: mousePosition.x - 5,
+          y: mousePosition.y - 5,
+          scale: cursorState === 'button' ? 1.4 : 1,
         }}
-        transition={{ type: "spring", stiffness: 1000, damping: 40, mass: 0.1 }}
+        transition={{ type: "spring", stiffness: 1200, damping: 50, mass: 0.05 }}
       />
-    </>
+    </div>
   );
 };
 
 export default CustomCursor;
+

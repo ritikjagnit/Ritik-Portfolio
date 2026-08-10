@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { Mail, MapPin, Send } from 'lucide-react';
-import { FaGithub as Github, FaLinkedin as Linkedin } from 'react-icons/fa';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, MapPin, Send, CheckCircle2, AlertCircle, Sparkles, MessageSquare } from 'lucide-react';
+import { FaGithub as Github, FaLinkedin as Linkedin, FaWhatsapp as Whatsapp } from 'react-icons/fa';
+import AnimatedHeading from './AnimatedHeading';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -11,237 +12,276 @@ const Contact = () => {
     message: ''
   });
 
-  // 3D Tilt Logic
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 });
-  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["5deg", "-5deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-5deg", "5deg"]);
-
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    const xPct = mouseX / width - 0.5;
-    const yPct = mouseY / height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.id]: e.target.value });
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    if(!formData.name || !formData.message) {
-      alert("Please fill in your name and message.");
+
+    if (!formData.name || !formData.email || !formData.message) {
+      setStatus('error');
+      setErrorMessage('Please fill in all required fields (Name, Email, and Message).');
       return;
     }
-    
+
+    if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      setStatus('error');
+      setErrorMessage('Please enter a valid email address.');
+      return;
+    }
+
+    setStatus('loading');
+
+    // Format WhatsApp message string
     const whatsappNumber = "917666407223";
-    const text = `Hello Ritik,%0A%0A*Name:* ${formData.name}%0A*Email:* ${formData.email}%0A*Subject:* ${formData.subject}%0A%0A*Message:*%0A${formData.message}`;
-    
-    window.open(`https://wa.me/${whatsappNumber}?text=${text}`, '_blank');
-    
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    const text = `*New Portfolio Inquiry*%0A%0A*Name:* ${encodeURIComponent(formData.name)}%0A*Email:* ${encodeURIComponent(formData.email)}%0A*Subject:* ${encodeURIComponent(formData.subject || 'Portfolio Contact')}%0A%0A*Message:*%0A${encodeURIComponent(formData.message)}`;
+
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${text}`;
+
+    setTimeout(() => {
+      setStatus('success');
+      window.open(whatsappUrl, '_blank');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setTimeout(() => setStatus('idle'), 6000);
+    }, 800);
   };
 
   return (
-    <section id="contact" className="py-24 relative bg-dark">
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gray-800 to-transparent"></div>
-      
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Get In <span className="text-gradient">Touch</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-primary-500 to-accent-500 mx-auto rounded-full mb-6"></div>
-          <p className="text-gray-400 max-w-2xl mx-auto">
-            I'm currently looking for new opportunities. Whether you have a question, a project idea, or just want to say hi, I'll try my best to get back to you!
-          </p>
-        </motion.div>
+    <section id="contact" className="py-28 relative bg-[#03030b] overflow-hidden">
+      {/* Ambient background blur */}
+      <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[180px] pointer-events-none"></div>
+      <div className="absolute bottom-1/3 right-1/4 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[180px] pointer-events-none"></div>
+      <div className="absolute inset-0 bg-cyber-grid opacity-20 pointer-events-none"></div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Info */}
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+        
+        {/* Animated Section Header */}
+        <AnimatedHeading
+          badgeText="Get In Touch"
+          badgeIcon={Mail}
+          mainText="Let's Build Something"
+          highlightText="Extraordinary."
+          description="Have a project in mind, a software engineering opportunity, or a technical inquiry? Send a message directly to Ritik's WhatsApp (+91 7666407223)."
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          
+          {/* Left Column: Direct Contact Info */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6 }}
-            className="space-y-8"
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="lg:col-span-5 space-y-6"
           >
-            <div className="bg-dark-surface p-8 rounded-2xl border border-gray-800">
-              <h3 className="text-2xl font-bold text-white mb-6">Contact Information</h3>
-              
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-primary-500/10 rounded-lg text-primary-500">
-                    <Mail className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="text-gray-400 text-sm font-medium mb-1">Email</h4>
-                    <a href="mailto:ritik.jagnit@example.com" className="text-white hover:text-primary-400 transition-colors font-medium">
-                      ritik.jagnit@example.com
-                    </a>
-                  </div>
+            <div className="glass-panel p-8 rounded-3xl border border-purple-500/20 shadow-2xl space-y-6">
+              <h3 className="font-display text-2xl font-bold text-white mb-6">Contact Channels</h3>
+
+              {/* WhatsApp Card */}
+              <a
+                href="https://api.whatsapp.com/send?phone=917666407223"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-[#121426]/60 border border-gray-800 hover:border-emerald-500/50 transition-all group"
+              >
+                <div className="p-3.5 rounded-xl bg-[#0a0b16] border border-gray-800 group-hover:border-emerald-500/50 group-hover:shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all">
+                  <Whatsapp className="w-5 h-5 text-emerald-400" />
                 </div>
-                
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-secondary-500/10 rounded-lg text-secondary-500">
-                    <MapPin className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="text-gray-400 text-sm font-medium mb-1">Location</h4>
-                    <p className="text-white font-medium">
-                      India
-                    </p>
-                  </div>
+                <div>
+                  <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block">Direct WhatsApp</span>
+                  <span className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
+                    +91 7666407223
+                  </span>
+                </div>
+              </a>
+
+              {/* Email Card */}
+              <a
+                href="mailto:ritikjagnit@gmail.com"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-[#121426]/60 border border-gray-800 hover:border-purple-500/50 transition-all group"
+              >
+                <div className="p-3.5 rounded-xl bg-[#0a0b16] border border-gray-800 group-hover:border-purple-500/50 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all">
+                  <Mail className="w-5 h-5 text-purple-400" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block">Direct Email</span>
+                  <span className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+                    ritikjagnit@gmail.com
+                  </span>
+                </div>
+              </a>
+
+              {/* LinkedIn Card */}
+              <a
+                href="https://www.linkedin.com/in/ritik-jagnit-846116254/"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-[#121426]/60 border border-gray-800 hover:border-blue-500/50 transition-all group"
+              >
+                <div className="p-3.5 rounded-xl bg-[#0a0b16] border border-gray-800 group-hover:border-blue-500/50 group-hover:shadow-[0_0_15px_rgba(59,130,246,0.3)] transition-all">
+                  <Linkedin className="w-5 h-5 text-blue-400" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block">LinkedIn Profile</span>
+                  <span className="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">
+                    linkedin.com/in/ritik-jagnit
+                  </span>
+                </div>
+              </a>
+
+              {/* GitHub Card */}
+              <a
+                href="https://github.com/ritikjagnit"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-[#121426]/60 border border-gray-800 hover:border-cyan-500/50 transition-all group"
+              >
+                <div className="p-3.5 rounded-xl bg-[#0a0b16] border border-gray-800 group-hover:border-cyan-500/50 group-hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all">
+                  <Github className="w-5 h-5 text-cyan-400" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block">GitHub Profile</span>
+                  <span className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
+                    github.com/ritikjagnit
+                  </span>
+                </div>
+              </a>
+
+              {/* Location Card */}
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#121426]/60 border border-gray-800">
+                <div className="p-3.5 rounded-xl bg-[#0a0b16] border border-gray-800">
+                  <MapPin className="w-5 h-5 text-pink-400" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block">Location</span>
+                  <span className="text-sm font-bold text-white">
+                    Bhandara, Maharashtra, India
+                  </span>
                 </div>
               </div>
 
-              <div className="mt-8 pt-8 border-t border-gray-800">
-                <h4 className="text-white font-medium mb-4">Connect with me</h4>
-                <div className="flex gap-4">
-                  <a href="https://github.com/ritikjagnit" target="_blank" rel="noreferrer" className="p-3 bg-dark border border-gray-700 rounded-lg text-gray-400 hover:text-white hover:border-gray-500 transition-all">
-                    <Github className="w-5 h-5" />
-                  </a>
-                  <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="p-3 bg-dark border border-gray-700 rounded-lg text-gray-400 hover:text-white hover:border-gray-500 transition-all">
-                    <Linkedin className="w-5 h-5" />
-                  </a>
-                </div>
-              </div>
             </div>
           </motion.div>
 
-          {/* Contact Form */}
+          {/* Right Column: Holographic Contact Form */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6 }}
-            className="perspective-1000"
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="lg:col-span-7"
           >
-            <motion.form 
-              onSubmit={handleSubmit} 
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-              className="bg-dark-surface/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-800 space-y-6 relative overflow-hidden group shadow-[0_0_40px_rgba(0,0,0,0.5)] hover:border-primary-500/50 transition-colors duration-500"
-            >
-              {/* Animated background glow on hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 to-accent-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-
-              <div style={{ transform: "translateZ(40px)", transformStyle: "preserve-3d" }} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
-                  <motion.div 
-                    className="space-y-2"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
-                >
-                  <label htmlFor="name" className="text-sm font-medium text-gray-400">Your Name <span className="text-primary-500">*</span></label>
-                  <motion.input 
-                    whileFocus={{ scale: 1.01, boxShadow: "0 0 20px rgba(139, 92, 246, 0.2)" }}
-                    type="text" 
-                    id="name" 
-                    required
+            <form onSubmit={handleSubmit} className="glass-panel p-8 sm:p-10 rounded-3xl border border-purple-500/20 shadow-2xl space-y-6">
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2">
+                    Your Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    className="w-full bg-dark border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary-500 transition-all duration-300"
                     placeholder="John Doe"
+                    className="w-full px-4 py-3.5 rounded-xl bg-[#121426] border border-gray-800 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-sans text-sm"
                   />
-                </motion.div>
-                <motion.div 
-                  className="space-y-2"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.5 }}
-                >
-                  <label htmlFor="email" className="text-sm font-medium text-gray-400">Your Email</label>
-                  <motion.input 
-                    whileFocus={{ scale: 1.01, boxShadow: "0 0 20px rgba(139, 92, 246, 0.2)" }}
-                    type="email" 
-                    id="email" 
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full bg-dark border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary-500 transition-all duration-300"
                     placeholder="john@example.com"
+                    className="w-full px-4 py-3.5 rounded-xl bg-[#121426] border border-gray-800 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-sans text-sm"
                   />
-                </motion.div>
+                </div>
               </div>
-              
-              <motion.div 
-                className="space-y-2 relative z-10"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.5 }}
-              >
-                <label htmlFor="subject" className="text-sm font-medium text-gray-400">Subject</label>
-                <motion.input 
-                  whileFocus={{ scale: 1.01, boxShadow: "0 0 20px rgba(139, 92, 246, 0.2)" }}
-                  type="text" 
-                  id="subject" 
+
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  className="w-full bg-dark border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary-500 transition-all duration-300"
-                  placeholder="Project Inquiry"
+                  placeholder="Project Collaboration / Full Stack Inquiry"
+                  className="w-full px-4 py-3.5 rounded-xl bg-[#121426] border border-gray-800 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-sans text-sm"
                 />
-              </motion.div>
+              </div>
 
-              <motion.div 
-                className="space-y-2 relative z-10"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.5 }}
-              >
-                <label htmlFor="message" className="text-sm font-medium text-gray-400">Message <span className="text-primary-500">*</span></label>
-                <motion.textarea 
-                  whileFocus={{ scale: 1.01, boxShadow: "0 0 20px rgba(139, 92, 246, 0.2)" }}
-                  id="message" 
-                  rows={5}
-                  required
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-2">
+                  Message *
+                </label>
+                <textarea
+                  name="message"
+                  rows="5"
                   value={formData.message}
                   onChange={handleChange}
-                  className="w-full bg-dark border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary-500 transition-all duration-300 resize-none"
-                  placeholder="Hello Ritik, I'd like to talk about..."
-                ></motion.textarea>
-              </motion.div>
+                  placeholder="Tell me about your project or inquiry..."
+                  className="w-full px-4 py-3.5 rounded-xl bg-[#121426] border border-gray-800 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-sans text-sm resize-none"
+                />
+              </div>
 
-              <motion.button 
+              {/* Status Banner */}
+              <AnimatePresence mode="wait">
+                {status === 'error' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono flex items-center gap-2"
+                  >
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    <span>{errorMessage}</span>
+                  </motion.div>
+                )}
+
+                {status === 'success' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono flex items-center gap-2"
+                  >
+                    <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                    <span>Opening WhatsApp with your formatted message to +91 7666407223...</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Submit CTA */}
+              <button
                 type="submit"
-                whileHover={{ scale: 1.02, boxShadow: "0 10px 30px -10px rgba(139, 92, 246, 0.5)" }}
-                whileTap={{ scale: 0.98 }}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, duration: 0.5 }}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-medium py-3.5 rounded-lg relative z-10 overflow-hidden group/btn shadow-lg shadow-primary-500/25"
+                disabled={status === 'loading'}
+                className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-500 text-white font-mono font-semibold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(16,185,129,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)] transition-all disabled:opacity-50"
               >
-                <span className="relative z-10">Send Message on WhatsApp</span>
-                <Send className="w-4 h-4 relative z-10 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform duration-300" />
-                <div className="absolute inset-0 bg-gradient-to-r from-primary-600 to-accent-600 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
-              </motion.button>
-            </div>
-          </motion.form>
-        </motion.div>
+                {status === 'loading' ? (
+                  <span>Redirecting to WhatsApp...</span>
+                ) : (
+                  <>
+                    <Whatsapp className="w-4 h-4" />
+                    <span>Send Message to WhatsApp (+91 7666407223)</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </motion.div>
+
         </div>
+
       </div>
     </section>
   );

@@ -1,106 +1,95 @@
-import { useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Float, Html, ContactShadows } from '@react-three/drei';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Cpu, Sparkles, Filter, Code } from 'lucide-react';
+import SkillsUniverse, { skillsUniverseData } from './SkillsUniverse';
+import AnimatedHeading from './AnimatedHeading';
 
-const skillsData = [
-  { name: 'React.js', color: '#61DAFB', position: [-2, 1, 0] },
-  { name: 'Java', color: '#f89820', position: [2, 1.5, -1] },
-  { name: 'Spring Boot', color: '#6db33f', position: [0, -1, 1.5] },
-  { name: 'MySQL', color: '#4479A1', position: [-1.5, -1.5, -1] },
-  { name: 'Git', color: '#F05032', position: [1.5, -0.5, 1] },
-  { name: 'Tailwind CSS', color: '#38b2ac', position: [0, 2, -1.5] },
-];
+const Skills = ({ selectedSkill, onSelectSkill }) => {
+  const [activeCategory, setActiveCategory] = useState('All');
 
-const SkillNode = ({ position, color, name }) => {
-  const meshRef = useRef();
-  const [hovered, setHover] = useState(false);
+  const categories = ['All', 'Frontend', 'Backend', 'Database', 'AI & Tools'];
 
-  useFrame((state, delta) => {
-    meshRef.current.rotation.x += delta * 0.2;
-    meshRef.current.rotation.y += delta * 0.3;
-  });
+  const filteredSkillCards = activeCategory === 'All'
+    ? skillsUniverseData
+    : skillsUniverseData.filter(s => s.category === activeCategory);
 
   return (
-    <Float speed={1.5} rotationIntensity={1} floatIntensity={2}>
-      <mesh
-        ref={meshRef}
-        position={position}
-        onPointerOver={() => setHover(true)}
-        onPointerOut={() => setHover(false)}
-        scale={hovered ? 1.2 : 1}
-      >
-        <octahedronGeometry args={[0.6]} />
-        <meshStandardMaterial 
-          color={color} 
-          wireframe={!hovered} 
-          emissive={color}
-          emissiveIntensity={hovered ? 0.8 : 0.2}
-        />
-        <Html distanceFactor={10} position={[0, -1, 0]} center>
-          <div className={`px-3 py-1 rounded-full text-sm font-bold backdrop-blur-md border whitespace-nowrap transition-all duration-300 ${
-            hovered 
-              ? 'bg-white/10 border-white/50 text-white shadow-[0_0_15px_rgba(255,255,255,0.5)]' 
-              : 'bg-dark/50 border-gray-700 text-gray-300'
-          }`}>
-            {name}
-          </div>
-        </Html>
-      </mesh>
-    </Float>
-  );
-};
+    <section id="skills" className="py-28 relative bg-[#03030b] overflow-hidden">
+      {/* Ambient background blur */}
+      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[160px] pointer-events-none"></div>
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none"></div>
 
-const Skills = () => {
-  return (
-    <section id="skills" className="py-24 relative bg-dark-surface overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary-500/5 via-dark-surface to-dark-surface"></div>
-      
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Technical <span className="text-gradient">Arsenal</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-primary-500 to-accent-500 mx-auto rounded-full mb-6"></div>
-          <p className="text-gray-400 max-w-2xl mx-auto">
-            Interact with the 3D space below. These represent the core technologies I use daily to build modern, scalable web applications.
-          </p>
-        </motion.div>
+        
+        {/* Animated Section Header */}
+        <AnimatedHeading
+          badgeText="Interactive 3D Skill Universe"
+          badgeIcon={Cpu}
+          mainText="Technical"
+          highlightText="Arsenal"
+          description="Click or drag the 3D interactive universe below. Selecting a skill node will highlight relevant projects in the work showcase."
+        />
 
-        <div className="h-[500px] w-full rounded-3xl border border-gray-800 bg-dark/50 overflow-hidden relative shadow-2xl">
-          <Canvas camera={{ position: [0, 0, 6], fov: 50 }}>
-            <ambientLight intensity={0.5} />
-            <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
-            <pointLight position={[-10, -10, -10]} intensity={0.5} />
-            
-            <group position={[0, 0, 0]}>
-              {skillsData.map((skill, index) => (
-                <SkillNode key={index} {...skill} />
-              ))}
-            </group>
-
-            <ContactShadows position={[0, -2.5, 0]} opacity={0.4} scale={20} blur={2} far={4} />
-            <OrbitControls 
-              enableZoom={false} 
-              autoRotate 
-              autoRotateSpeed={0.5} 
-              maxPolarAngle={Math.PI / 1.5} 
-              minPolarAngle={Math.PI / 3}
-            />
-          </Canvas>
+        {/* 3D Canvas Box */}
+        <div className="h-[480px] w-full rounded-3xl border border-purple-500/20 bg-[#0a0b16]/80 overflow-hidden relative shadow-[0_0_50px_rgba(139,92,246,0.15)] mb-12">
+          <SkillsUniverse selectedSkill={selectedSkill} onSelectSkill={onSelectSkill} />
           
-          <div className="absolute bottom-4 left-0 w-full text-center pointer-events-none">
-            <span className="text-xs text-gray-500 uppercase tracking-widest bg-dark/80 px-4 py-2 rounded-full border border-gray-800 backdrop-blur-md">
-              Drag to rotate
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none z-10">
+            <span className="text-[11px] font-mono text-gray-400 uppercase tracking-widest bg-[#03030b]/90 px-4 py-1.5 rounded-full border border-gray-800 backdrop-blur-md shadow-lg flex items-center gap-2">
+              <Sparkles className="w-3 h-3 text-cyan-400" />
+              <span>Drag to rotate • Click orb to filter projects</span>
             </span>
           </div>
         </div>
+
+        {/* Filter Pills & Interactive Cards Breakdown */}
+        <div className="space-y-8">
+          <div className="flex flex-wrap justify-center items-center gap-3">
+            {categories.map((cat, idx) => (
+              <button
+                key={idx}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-full text-xs font-mono font-semibold uppercase tracking-wider transition-all duration-300 border ${
+                  activeCategory === cat
+                    ? 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white border-transparent shadow-[0_0_20px_rgba(139,92,246,0.4)]'
+                    : 'bg-[#0a0b16] text-gray-400 border-gray-800 hover:border-purple-500/50 hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {filteredSkillCards.map((sk, idx) => {
+              const isSelected = selectedSkill === sk.name;
+              return (
+                <motion.div
+                  key={idx}
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  onClick={() => onSelectSkill(isSelected ? null : sk.name)}
+                  className={`cursor-pointer p-4 rounded-2xl border transition-all duration-300 glass-card ${
+                    isSelected
+                      ? 'border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.4)] bg-purple-950/20'
+                      : 'border-gray-800/80 hover:border-purple-500/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-bold text-white font-display">{sk.name}</span>
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: sk.color }}></span>
+                  </div>
+                  <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider block mb-2">
+                    {sk.category}
+                  </span>
+                  <p className="text-xs text-gray-400 leading-snug">
+                    {sk.desc}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+
       </div>
     </section>
   );

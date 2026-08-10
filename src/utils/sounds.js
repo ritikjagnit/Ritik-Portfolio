@@ -1,4 +1,7 @@
 let audioCtx = null;
+let ambientOsc = null;
+let ambientGain = null;
+let isPlayingAmbient = false;
 
 const initAudio = () => {
   if (!audioCtx) {
@@ -29,7 +32,7 @@ export const playHoverSound = () => {
     osc.start();
     osc.stop(audioCtx.currentTime + 0.05);
   } catch (e) {
-    // Ignore audio errors if user hasn't interacted with page
+    // Ignore audio errors
   }
 };
 
@@ -54,5 +57,40 @@ export const playClickSound = () => {
     osc.stop(audioCtx.currentTime + 0.1);
   } catch (e) {
     // Ignore audio errors
+  }
+};
+
+export const toggleAmbientAudio = () => {
+  try {
+    initAudio();
+    if (isPlayingAmbient) {
+      if (ambientGain) {
+        ambientGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+        setTimeout(() => {
+          if (ambientOsc) ambientOsc.stop();
+          isPlayingAmbient = false;
+        }, 500);
+      }
+      isPlayingAmbient = false;
+      return false;
+    } else {
+      ambientOsc = audioCtx.createOscillator();
+      ambientGain = audioCtx.createGain();
+      
+      ambientOsc.type = 'sine';
+      ambientOsc.frequency.setValueAtTime(110, audioCtx.currentTime); // Low A note drone
+      
+      ambientGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      ambientGain.gain.exponentialRampToValueAtTime(0.025, audioCtx.currentTime + 1);
+      
+      ambientOsc.connect(ambientGain);
+      ambientGain.connect(audioCtx.destination);
+      
+      ambientOsc.start();
+      isPlayingAmbient = true;
+      return true;
+    }
+  } catch (e) {
+    return false;
   }
 };

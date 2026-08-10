@@ -1,24 +1,37 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary Meta Tags -->
-    <title>Ritik Jagnit | Software Developer Portfolio</title>
-    <meta name="title" content="Ritik Jagnit | Software Developer Portfolio">
-    <meta name="description" content="Official portfolio of Ritik Jagnit. Ritik Jagnit is a passionate Full Stack Software Developer from India specializing in React, Java, and Spring Boot.">
-    <meta name="keywords" content="Ritik Jagnit, Ritik, Jagnit, ritikjagnit, Ritik Jagnit Portfolio, Ritik Jagnit Developer, Ritik Jagnit Software Engineer, Full Stack Developer, React, Java, Spring Boot">
+    <title>Ritik Jagnit — Full Stack Developer (Java + React)</title>
+    <meta name="title" content="Ritik Jagnit — Full Stack Developer (Java + React)">
+    <meta name="description" content="Production-quality 3D interactive portfolio of Ritik Jagnit, Full Stack Software Developer specializing in Java, Spring Boot, React, and AI-driven platforms.">
+    <meta name="keywords" content="Ritik Jagnit, Ritik, Jagnit, ritikjagnit, Ritik Jagnit Portfolio, 3D Portfolio, Full Stack Developer, React, Java, Spring Boot, AI Developer, MBIG IT Services">
     <meta name="author" content="Ritik Jagnit">
+    <meta name="theme-color" content="#03030b" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="profile">
-    <meta property="og:title" content="Ritik Jagnit | Software Developer">
-    <meta property="og:description" content="Discover the projects and experience of Ritik Jagnit, a Full Stack Developer.">
+    <meta property="og:title" content="Ritik Jagnit — Full Stack Developer (Java + React)">
+    <meta property="og:description" content="Interactive 3D Portfolio of Ritik Jagnit — Full Stack Developer specializing in Java, Spring Boot, React, and AI applications.">
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/180440694?v=4">
     <meta property="profile:first_name" content="Ritik">
     <meta property="profile:last_name" content="Jagnit">
     <meta property="profile:username" content="ritikjagnit">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ritik Jagnit — Full Stack Developer">
+    <meta name="twitter:description" content="Interactive 3D Portfolio of Ritik Jagnit — Full Stack Developer.">
+    <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/180440694?v=4">
 
     <!-- Structured Data / Schema Markup for SEO -->
     <script type="application/ld+json">
@@ -26,32 +39,36 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Ritik Jagnit",
-      "url": "https://ritik-portfolio.pages.dev/", 
-      "jobTitle": "Software Developer",
-      "description": "Full Stack Developer specializing in React and Spring Boot.",
+      "url": "https://github.com/ritikjagnit", 
+      "jobTitle": "Full Stack Developer",
+      "description": "Full Stack Software Developer specializing in Java, Spring Boot, React, and AI solutions.",
       "sameAs": [
         "https://github.com/ritikjagnit",
-        "https://linkedin.com/in/ritikjagnit" 
+        "https://www.linkedin.com/in/ritik-jagnit-846116254/" 
       ],
-      "knowsAbout": ["React", "Java", "Spring Boot", "Full Stack Development", "Software Engineering"],
+      "knowsAbout": ["React", "Java", "Spring Boot", "TypeScript", "Node.js", "MySQL", "AI Applications"],
       "alumniOf": {
         "@type": "CollegeOrUniversity",
         "name": "Government Polytechnic, Sakoli"
       },
       "worksFor": {
         "@type": "Organization",
-        "name": "MBIG IT Services"
+        "name": "MBIG IT Services Private Limited"
       }
     }
     </script>
     
-    <!-- Prevent White Flash on Load & Initial Loader -->
+    <!-- Initial Loader Styling -->
     <style>
+      :root {
+        color-scheme: dark;
+      }
       body {
         margin: 0;
-        background-color: #030712; /* Tailwind gray-950/dark theme */
-        color: #ffffff;
-        font-family: system-ui, -apple-system, sans-serif;
+        background-color: #03030b;
+        color: #f3f4f6;
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow-x: hidden;
       }
       #root:empty {
         display: flex;
@@ -59,26 +76,27 @@
         align-items: center;
         height: 100vh;
         width: 100vw;
-        background-color: #030712;
+        background-color: #03030b;
       }
       #root:empty::after {
         content: "";
-        width: 40px;
-        height: 40px;
-        border: 4px solid #1f2937;
-        border-top-color: #8b5cf6; /* Primary purple */
+        width: 44px;
+        height: 44px;
+        border: 3px solid rgba(139, 92, 246, 0.2);
+        border-top-color: #8b5cf6;
+        border-right-color: #06b6d4;
         border-radius: 50%;
-        animation: spin 1s linear infinite;
+        animation: spin 0.8s linear infinite;
       }
       @keyframes spin {
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
       }
     </style>
-    <script type="module" crossorigin src="/assets/index-Cs8SmV4L.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-C52swt1_.css">
+    <script type="module" crossorigin src="/assets/index-C5mgSlBh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-5nbjpMr7.css">
   </head>
-  <body>
+  <body class="bg-[#03030b] text-gray-100 antialiased selection:bg-purple-500/30 selection:text-purple-200">
     <div id="root"></div>
   </body>
 </html>

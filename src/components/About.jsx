@@ -1,128 +1,148 @@
 import { motion } from 'framer-motion';
-import { User, GraduationCap, Code2, Briefcase } from 'lucide-react';
+import { GraduationCap, Briefcase, Code2, MapPin, Sparkles, CheckCircle } from 'lucide-react';
+import Workspace3D from './Workspace3D';
+import AnimatedHeading from './AnimatedHeading';
+
+const infoCards = [
+  {
+    icon: <GraduationCap className="w-6 h-6 text-purple-400" />,
+    title: 'Education',
+    subtitle: 'Government Polytechnic, Sakoli',
+    date: '2023 – 2027',
+    description: 'Computer Engineering degree program. Deepening computer science concepts, advanced algorithms, and software engineering.'
+  },
+  {
+    icon: <Briefcase className="w-6 h-6 text-cyan-400" />,
+    title: 'Training & Industry Job',
+    subtitle: 'MBIG IT Services (mbig.in)',
+    date: '1-Year Gap / Experience',
+    description: 'Dedicated 1-year practical industry gap period focused on intensive full-stack training and commercial application development at mbig.in.'
+  },
+  {
+    icon: <Briefcase className="w-6 h-6 text-emerald-400" />,
+    title: 'Current Role',
+    subtitle: 'MBIG IT Services Private Limited',
+    date: 'Present',
+    description: 'Software Developer architecting production-level full-stack applications using React.js, Java, and Spring Boot.'
+  },
+  {
+    icon: <Code2 className="w-6 h-6 text-blue-400" />,
+    title: 'Development Focus',
+    subtitle: 'Full Stack & AI Platforms',
+    date: 'Specialization',
+    description: 'Building practical real-world applications including AI mock interview platforms, nutrition trackers, and business management systems.'
+  }
+];
 
 const About = () => {
-  const features = [
-    {
-      icon: <GraduationCap className="w-6 h-6 text-primary-500" />,
-      title: 'Education',
-      description: 'Started as a curious diploma student fascinated by how the web works.',
-    },
-    {
-      icon: <Code2 className="w-6 h-6 text-secondary-500" />,
-      title: 'Evolution',
-      description: 'Mastered React, Java, and Spring Boot to build full-stack solutions.',
-    },
-    {
-      icon: <Briefcase className="w-6 h-6 text-accent-500" />,
-      title: 'Profession',
-      description: 'Now a working Software Developer delivering real-world impact.',
-    },
-  ];
-
   return (
-    <section id="about" className="py-24 relative bg-dark overflow-hidden">
-      {/* Ambient Background Blobs */}
-      <div className="absolute top-1/4 left-0 w-96 h-96 bg-primary-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-accent-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <section id="about" className="py-28 relative bg-[#03030b] overflow-hidden">
+      {/* Ambient background glows */}
+      <div className="absolute top-1/3 left-0 w-96 h-96 bg-purple-600/10 rounded-full blur-[140px] pointer-events-none"></div>
+      <div className="absolute bottom-1/3 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            About <span className="text-gradient">Me</span>
-          </h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-primary-500 to-accent-500 mx-auto rounded-full"></div>
-        </motion.div>
+        
+        {/* Animated Section Header */}
+        <AnimatedHeading
+          badgeText="Behind The Code"
+          badgeIcon={Sparkles}
+          mainText="Crafting Digital Experiences"
+          highlightText="That Make an Impact"
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        {/* Main Glassmorphism Grid Container */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Left Side: Summary Text & 3D Model Widget */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="space-y-6 text-gray-300 leading-relaxed text-lg"
+            className="lg:col-span-6 space-y-6"
           >
-            <p>
-              My journey didn't start with a traditional computer science degree. It began with an intense curiosity during my diploma studies, where I discovered the power of writing code that people can interact with. 
-            </p>
-            <p>
-              What started as tinkering with simple 
-              <span className="px-2 py-0.5 rounded bg-gray-800 text-gray-200 text-sm font-medium mx-1 border border-gray-700">HTML</span> 
-              and 
-              <span className="px-2 py-0.5 rounded bg-gray-800 text-gray-200 text-sm font-medium mx-1 border border-gray-700">CSS</span> 
-              evolved into a deep dive into complex architectures. I transitioned from a passionate student to a professional <span className="text-white font-medium">Software Developer</span> by relentlessly building, failing, and learning.
-            </p>
-            <p>
-              Today, I specialize in the 
-              <span className="px-2 py-0.5 rounded bg-primary-500/20 text-primary-400 text-sm font-medium mx-1 border border-primary-500/30">React</span> 
-              ecosystem on the frontend and robust 
-              <span className="px-2 py-0.5 rounded bg-accent-500/20 text-accent-400 text-sm font-medium mx-1 border border-accent-500/30">Java / Spring Boot</span> 
-              architectures on the backend. I don't just write code; I engineer digital experiences that bridge the gap between complex technical requirements and intuitive user interfaces.
-            </p>
+            <div className="glass-panel p-8 rounded-3xl relative overflow-hidden border border-purple-500/20 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+              <h3 className="font-display text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                <span>Passionate Full-Stack Engineer</span>
+              </h3>
+
+              <div className="space-y-4 text-gray-300 leading-relaxed text-base">
+                <p>
+                  My journey into software development started with a deep curiosity during my computer engineering diploma studies at <span className="text-white font-medium">Government Polytechnic, Sakoli</span>. What began as building web components quickly transformed into an obsession for full-stack system architecture.
+                </p>
+                <p>
+                  Today, as a <span className="text-cyan-300 font-semibold">Software Developer at MBIG IT Services</span>, I specialize in combining robust <span className="text-purple-300 font-semibold">Java & Spring Boot</span> backends with reactive, high-performance <span className="text-blue-300 font-semibold">React & TypeScript</span> frontends.
+                </p>
+                <p>
+                  I don't build generic websites — I engineer practical, production-oriented solutions like <span className="text-purple-300 font-medium">AI Mock Interview platforms</span>, <span className="text-cyan-300 font-medium">NutriVision AI tools</span>, and enterprise business management systems.
+                </p>
+              </div>
+
+              {/* Highlights Checklist */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-6 border-t border-gray-800/80">
+                {[
+                  'Production-Focused Engineering',
+                  'Java + Spring Boot Mastery',
+                  'React & TypeScript Ecosystem',
+                  'AI & Machine Learning Apps'
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center gap-2.5 text-xs font-mono text-gray-300">
+                    <CheckCircle className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 3D Workspace Mini Scene */}
+            <Workspace3D />
           </motion.div>
 
+          {/* Right Side: Information Cards */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="grid gap-6"
+            className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6"
           >
-            {features.map((feature, idx) => (
+            {infoCards.map((card, idx) => (
               <motion.div
                 key={idx}
-                whileHover={{ scale: 1.02, x: 5 }}
-                className="relative flex items-start gap-4 p-6 rounded-2xl bg-dark-surface/50 backdrop-blur-sm border border-gray-800 hover:border-primary-500/50 transition-colors shadow-lg group overflow-hidden"
+                whileHover={{ y: -6, scale: 1.02 }}
+                transition={{ duration: 0.3 }}
+                className="glass-card p-6 rounded-2xl border border-gray-800 hover:border-purple-500/50 transition-all shadow-xl group relative overflow-hidden flex flex-col justify-between"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-primary-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <div className="p-3 rounded-lg bg-dark border border-gray-800 group-hover:border-primary-500/50 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all z-10">
-                  {feature.icon}
-                </div>
-                <div className="z-10">
-                  <h3 className="text-xl font-semibold text-white mb-2 group-hover:text-primary-400 transition-colors">{feature.title}</h3>
-                  <p className="text-gray-400 group-hover:text-gray-300 transition-colors">{feature.description}</p>
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="p-3 rounded-xl bg-[#0a0b16] border border-gray-800 group-hover:border-purple-500/40 shadow-inner group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all">
+                      {card.icon}
+                    </div>
+                    <span className="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20">
+                      {card.date}
+                    </span>
+                  </div>
+
+                  <h4 className="text-xl font-bold text-white mb-1 group-hover:text-purple-300 transition-colors">
+                    {card.title}
+                  </h4>
+                  <p className="text-xs font-mono text-cyan-400 mb-3 font-semibold">
+                    {card.subtitle}
+                  </p>
+                  <p className="text-gray-400 text-sm leading-relaxed">
+                    {card.description}
+                  </p>
                 </div>
               </motion.div>
             ))}
           </motion.div>
-        </div>
 
-        {/* Github Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-20 border-t border-gray-800 pt-16"
-        >
-          <div className="text-center mb-10">
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">GitHub <span className="text-gradient">Activity</span></h3>
-            <p className="text-gray-400">My open source contributions and coding habits</p>
-          </div>
-          
-          <div className="flex flex-col lg:flex-row gap-6 justify-center items-center">
-            <div className="w-full lg:w-auto bg-dark-surface p-4 rounded-2xl border border-gray-800 shadow-lg hover:border-gray-700 hover:shadow-primary-500/10 transition-all">
-              <img 
-                src="https://github-readme-stats-eight-theta.vercel.app/api?username=ritikjagnit&show_icons=true&theme=radium&hide_border=true&bg_color=1e293b&title_color=8b5cf6&icon_color=0ea5e9&text_color=cbd5e1" 
-                alt="Ritik's GitHub stats" 
-                className="w-full h-auto"
-              />
-            </div>
-            <div className="w-full lg:w-auto bg-dark-surface p-4 rounded-2xl border border-gray-800 shadow-lg hover:border-gray-700 hover:shadow-accent-500/10 transition-all">
-              <img 
-                src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username=ritikjagnit&layout=compact&theme=radium&hide_border=true&bg_color=1e293b&title_color=8b5cf6&text_color=cbd5e1" 
-                alt="Ritik's Top Languages" 
-                className="w-full h-auto"
-              />
-            </div>
-          </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
